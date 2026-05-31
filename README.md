@@ -1,5 +1,13 @@
-Kindly download and unzip the saved_summary_model.zip and add it in same folder to run the project
-Link to : saved_summary_model.zip
+# Text Summarizer
 
+A browser-based text summarizer that runs with Transformers.js.
 
-https://drive.google.com/file/d/1seQUhOCMURqMpn1PPmULlGPzJxLbaLDF/view?usp=sharing
+## Deploy
+
+This project can be deployed as a static website on Vercel, Netlify, or GitHub Pages. No Python server or saved model folder is required for the hosted version.
+
+## Local preview
+
+Open `index.html` in a browser, or serve the folder with any static file server.
+
+The first summary request may take longer because the model downloads in the browser.

@@ -5,127 +5,338 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Text Summarizer</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #FFF7ED;
-            color: #333;
+        :root {
+            --bg: #f6f7fb;
+            --panel: #ffffff;
+            --ink: #1e293b;
+            --muted: #64748b;
+            --line: #dbe3ef;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --accent: #10b981;
+            --soft: #eef6ff;
+            --warn: #f59e0b;
         }
-        .container {
-            max-width: 600px;
-            margin: 50px auto;
-            padding: 20px;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        main {
+            width: min(1080px, calc(100% - 32px));
+            margin: 0 auto;
+            padding: 36px 0;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
         }
 
         h1 {
-            text-align: center;
-            color: #FB923C;
+            margin: 0 0 8px;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            line-height: 1;
         }
 
-        h3 {
-            text-align: center;
-            margin-top: -20px;
-            margin-bottom: 40px;
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1rem;
         }
 
-        form {
+        .status {
+            min-width: 190px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .status.ready {
+            color: #047857;
+            border-color: #a7f3d0;
+            background: #ecfdf5;
+        }
+
+        .status.busy {
+            color: #92400e;
+            border-color: #fde68a;
+            background: #fffbeb;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        section {
+            min-height: 520px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--panel);
+        }
+
+        .section-head {
             display: flex;
-            flex-direction: column;
-            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
         }
 
-        textarea {
-            height: 150px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 16px;
+        h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .counter {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        textarea,
+        .summary {
+            width: 100%;
+            min-height: 380px;
+            resize: vertical;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+            font: inherit;
+            line-height: 1.55;
+            background: #fbfdff;
+            color: var(--ink);
+        }
+
+        textarea:focus {
+            outline: 3px solid rgba(37, 99, 235, 0.16);
+            border-color: var(--primary);
+        }
+
+        .summary {
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        .summary.placeholder {
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 14px;
         }
 
         button {
-            background-color: #FB923C;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: var(--primary);
             color: white;
-            border: none;
-            padding: 10px 15px;
-            font-size: 16px;
             cursor: pointer;
-            border-radius: 5px;
+            font: inherit;
+            font-weight: 700;
         }
 
         button:hover {
-            background-color: #F97316;
+            background: var(--primary-dark);
         }
 
-        #summary-output {
-            margin-top: 20px;
-            background: #FFEDD5;
-            padding: 15px;
-            border-radius: 5px;
-            border: 1px solid #ccc;
+        button:disabled {
+            cursor: wait;
+            opacity: 0.65;
         }
 
-        #summary-heading {
-            margin-top: 0px;
-            margin-bottom: 0px;
+        .ghost {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .ghost:hover {
+            background: var(--soft);
+        }
+
+        .note {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 760px) {
+            main {
+                width: min(100% - 24px, 1080px);
+                padding: 24px 0;
+            }
+
+            .topbar,
+            .actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                min-height: auto;
+            }
+
+            textarea,
+            .summary {
+                min-height: 300px;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Text Summarizer</h1>
-        <h3>using HuggingFace Transformer</h3>
-        <p>Write or Paste your content below for quick summarization.</p>
-
-        <form id="summarization-form">
-            <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
-            <button type="submit">Summarize</button>
-        </form>
-
-        <div id="summary-output">
-            <h3 id="summary-heading">Content Summary</h3>
-            <p id="summary-text"></p>
+    <main>
+        <div class="topbar">
+            <div>
+                <h1>Text Summarizer</h1>
+                <p class="subtitle">Paste longer text and generate a concise summary directly in your browser.</p>
+            </div>
+            <div id="model-status" class="status">Model loading...</div>
         </div>
-    </div>
 
-    <script>
-        document.getElementById("summarization-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-        
-            const dialogueInput = document.getElementById("dialogue-input");
-            const summaryText = document.getElementById("summary-text");
-            const submitButton = e.target.querySelector("button");
-        
-            const dialogue = dialogueInput.value.trim();
-            if (!dialogue) return;
-        
-            summaryText.innerText = "Processing...";
-            submitButton.disabled = true;
-        
+        <div class="workspace">
+            <section>
+                <div class="section-head">
+                    <h2>Input Text</h2>
+                    <span id="input-count" class="counter">0 characters</span>
+                </div>
+                <textarea id="dialogue-input" placeholder="Enter your content here..." required></textarea>
+                <div class="actions">
+                    <button id="summarize-button" type="button" disabled>Summarize</button>
+                    <button id="clear-button" class="ghost" type="button">Clear</button>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-head">
+                    <h2>Summary</h2>
+                    <span id="summary-count" class="counter">0 characters</span>
+                </div>
+                <div id="summary-output" class="summary placeholder">Your summary will appear here.</div>
+                <div class="actions">
+                    <p class="note">The first run may take a little longer while the model downloads.</p>
+                    <button id="copy-button" class="ghost" type="button" disabled>Copy</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script type="module">
+        import { env, pipeline } from "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+
+        env.allowLocalModels = false;
+
+        const input = document.getElementById("dialogue-input");
+        const inputCount = document.getElementById("input-count");
+        const summaryCount = document.getElementById("summary-count");
+        const output = document.getElementById("summary-output");
+        const status = document.getElementById("model-status");
+        const summarizeButton = document.getElementById("summarize-button");
+        const clearButton = document.getElementById("clear-button");
+        const copyButton = document.getElementById("copy-button");
+
+        let summarizer;
+
+        const setStatus = (message, className = "") => {
+            status.textContent = message;
+            status.className = `status ${className}`.trim();
+        };
+
+        const setSummary = (message, isPlaceholder = false) => {
+            output.textContent = message;
+            output.classList.toggle("placeholder", isPlaceholder);
+            summaryCount.textContent = `${message.length} characters`;
+            copyButton.disabled = isPlaceholder || !message.trim();
+        };
+
+        const updateInputCount = () => {
+            inputCount.textContent = `${input.value.length} characters`;
+        };
+
+        const loadModel = async () => {
             try {
-                const response = await fetch("/summarize/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ dialogue }),
-                });
-        
-                if (!response.ok) {
-                    throw new Error(`Server error: ${response.status}`);
-                }
-        
-                const data = await response.json();
-                summaryText.innerText = data.summary || "No summary returned.";
-            } catch (err) {
-                
-                summaryText.innerText = `Error: ${err.message}`;
-            } finally {
-                
-                submitButton.disabled = false;
+                setStatus("Model loading...", "busy");
+                summarizer = await pipeline("summarization", "Xenova/distilbart-cnn-6-6");
+                setStatus("Ready", "ready");
+                summarizeButton.disabled = false;
+            } catch (error) {
+                setStatus("Model failed to load");
+                setSummary(`Error: ${error.message}`, false);
             }
+        };
+
+        const summarize = async () => {
+            const text = input.value.trim();
+            if (!text || !summarizer) {
+                return;
+            }
+
+            summarizeButton.disabled = true;
+            copyButton.disabled = true;
+            setStatus("Summarizing...", "busy");
+            setSummary("Processing...", true);
+
+            try {
+                const result = await summarizer(text, {
+                    max_new_tokens: 120,
+                    min_length: 24,
+                });
+                setSummary(result[0]?.summary_text || "No summary returned.");
+                setStatus("Ready", "ready");
+            } catch (error) {
+                setSummary(`Error: ${error.message}`);
+                setStatus("Ready", "ready");
+            } finally {
+                summarizeButton.disabled = false;
+            }
+        };
+
+        input.addEventListener("input", updateInputCount);
+        summarizeButton.addEventListener("click", summarize);
+
+        clearButton.addEventListener("click", () => {
+            input.value = "";
+            updateInputCount();
+            setSummary("Your summary will appear here.", true);
         });
+
+        copyButton.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(output.textContent);
+            copyButton.textContent = "Copied";
+            window.setTimeout(() => {
+                copyButton.textContent = "Copy";
+            }, 1200);
+        });
+
+        updateInputCount();
+        loadModel();
     </script>
 </body>
 </html>
